@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Quick Knowledge Check | Types of Online Scams</title>
+    <style>
+      :root {
+        --navy: #071d49;
+        --blue: #0056a6;
+        --gold: #ffb81c;
+        --line: #cad8e8;
+        color: #102443;
+        background: #eaf2fb;
+        font: 100%/1.55 system-ui, sans-serif;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      body {
+        margin: 0;
+      }
+      h1,
+      h2,
+      p {
+        margin: 0;
+      }
+      .wrap {
+        width: min(44rem, calc(100% - 2rem));
+        margin-inline: auto;
+      }
+      .masthead {
+        background: white;
+        border-bottom: 3px solid var(--gold);
+      }
+      .masthead .wrap {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        gap: 0.25rem 1rem;
+        padding-block: 0.85rem;
+        color: var(--navy);
+        font-weight: 750;
+      }
+
+      main {
+        padding-block: 1.25rem 2rem;
+      }
+      .banner {
+        padding: 1rem clamp(1rem, 4vw, 1.6rem);
+        border-radius: 0.8rem;
+        background: var(--navy);
+        color: white;
+      }
+      .banner h1 {
+        padding-left: 0.7rem;
+        border-left: 4px solid var(--gold);
+        font-size: clamp(1.6rem, 5vw, 2.3rem);
+        line-height: 1.2;
+      }
+      .banner p {
+        margin-top: 0.4rem;
+        color: #eaf2fb;
+      }
+
+      .panel {
+        margin-top: 0.85rem;
+        padding: clamp(1rem, 4vw, 1.5rem);
+        border: 1px solid var(--line);
+        border-radius: 0.8rem;
+        background: white;
+      }
+      #position {
+        color: #425773;
+        font-size: 0.9rem;
+        font-weight: 750;
+      }
+      #question,
+      #result-title {
+        margin: 0.5rem 0 0.85rem;
+        color: var(--navy);
+        font-size: clamp(1.15rem, 3.5vw, 1.45rem);
+        line-height: 1.35;
+      }
+
+      fieldset {
+        display: grid;
+        gap: 0.5rem;
+        min-width: 0;
+        margin: 0;
+        padding: 0;
+        border: 0;
+      }
+      legend {
+        margin-bottom: 0.55rem;
+        padding: 0;
+        color: #425773;
+      }
+      .choice {
+        display: flex;
+        align-items: flex-start;
+        gap: 0.6rem;
+        padding: 0.65rem 0.75rem;
+        border: 1px solid var(--line);
+        border-radius: 0.5rem;
+        background: #f8fbff;
+        cursor: pointer;
+      }
+      .choice:has(input:checked) {
+        border-color: var(--blue);
+        background: #e7f0fc;
+      }
+      .choice:has(input:disabled) {
+        cursor: default;
+      }
+      .choice input {
+        flex: none;
+        margin: 0.3rem 0 0;
+        accent-color: var(--blue);
+      }
+      .choice:focus-within,
+      :focus-visible {
+        outline: 3px solid #985000;
+        outline-offset: 3px;
+      }
+
+      button {
+        min-height: 2.75rem;
+        margin-top: 0.85rem;
+        padding: 0.4rem 0.85rem;
+        border: 1px solid var(--blue);
+        border-radius: 0.5rem;
+        background: var(--blue);
+        color: white;
+        font: inherit;
+        font-weight: 750;
+        cursor: pointer;
+      }
+      button:hover {
+        background: var(--navy);
+      }
+
+      .feedback {
+        margin-top: 0.85rem;
+        padding: 0.7rem 0.85rem;
+        border-left: 4px solid var(--gold);
+        border-radius: 0.3rem;
+        background: #fff4d4;
+      }
+      .feedback p {
+        margin-top: 0.3rem;
+      }
+      #score {
+        font-weight: 750;
+      }
+    </style>
+  </head>
+  <body>
+    <header class="masthead">
+      <div class="wrap">
+        <span>University of Victoria</span>
+        <span>EDCI 338</span>
+      </div>
+    </header>
+
+    <main class="wrap">
+      <header class="banner">
+        <h1>Quick Knowledge Check</h1>
+        <p>Types of online scams</p>
+      </header>
+
+      <section class="panel" id="quiz" aria-labelledby="question" hidden>
+        <p id="position"></p>
+        <h2 id="question" tabindex="-1"></h2>
+
+        <form id="answer-form">
+          <fieldset id="choices" aria-describedby="question">
+            <legend>Choose one answer</legend>
+          </fieldset>
+          <button id="check" type="submit">Check answer</button>
+        </form>
+
+        <div id="feedback" hidden>
+          <div class="feedback" id="feedback-message" tabindex="-1">
+            <strong id="verdict"></strong>
+            <p id="explanation"></p>
+          </div>
+          <button id="next" type="button">Next question</button>
+        </div>
+      </section>
+
+      <section class="panel" id="results" aria-labelledby="result-title" hidden>
+        <h2 id="result-title" tabindex="-1">Knowledge check complete</h2>
+        <p id="score"></p>
+        <button id="restart" type="button">Try again</button>
+      </section>
+
+      <noscript
+        ><p class="panel">Enable JavaScript to take the quiz.</p></noscript
+      >
+    </main>
+
+    <script>
+      const questions = [
+        {
+          prompt:
+            'You receive a fraudulent text message asking you to pay a package delivery fee. What type of scam is this?',
+          options: ['Email phishing', 'Smishing', 'Vishing', 'Employment scam'],
+          correct: 1,
+          feedback:
+            'Smishing involves fraudulent text messages designed to deceive recipients into sharing information, clicking harmful links, or making payments.',
+        },
+        {
+          prompt:
+            'Someone calls you pretending to be a bank employee and asks for a verification code. What type of scam is this?',
+          options: [
+            'Online shopping scam',
+            'Smishing',
+            'Vishing',
+            'Email phishing',
+          ],
+          correct: 2,
+          feedback:
+            'Vishing uses phone calls or voice communications to impersonate trusted individuals or organizations.',
+        },
+        {
+          prompt:
+            'A recruiter offers you a remote position but requires an upfront registration fee. Which type of scam does this most closely resemble?',
+          options: [
+            'Employment scam',
+            'Online shopping scam',
+            'Social media impersonation',
+            'Delivery scam',
+          ],
+          correct: 0,
+          feedback:
+            'Employment scams use fraudulent job opportunities to obtain money or personal information from job seekers.',
+        },
+        {
+          prompt:
+            'Which statement about different types of online scams is correct?',
+          options: [
+            'Scams only occur through email.',
+            'Each type of scam always occurs on a single platform.',
+            'Only people unfamiliar with technology encounter scams.',
+            'Different types of scams can use similar deceptive techniques.',
+          ],
+          correct: 3,
+          feedback:
+            'Scammers frequently use similar techniques, such as impersonation, urgency, and manipulation, across different communication platforms.',
+        },
+      ];
+
+      const letters = 'ABCD';
+      const get = (id) => document.getElementById(id);
+      const quiz = get('quiz');
+      const results = get('results');
+      const form = get('answer-form');
+      const choices = get('choices');
+      const feedback = get('feedback');
+      const check = get('check');
+      const next = get('next');
+      let index = 0;
+      let score = 0;
+
+      function showQuestion(moveFocus = true) {
+        const question = questions[index];
+        get('position').textContent = `Question ${index + 1} of ${
+          questions.length
+        }`;
+        get('question').textContent = question.prompt;
+        choices
+          .querySelectorAll('.choice')
+          .forEach((choice) => choice.remove());
+
+        question.options.forEach((option, optionIndex) => {
+          const label = document.createElement('label');
+          label.className = 'choice';
+
+          const input = document.createElement('input');
+          input.type = 'radio';
+          input.name = 'answer';
+          input.value = String(optionIndex);
+          input.required = true;
+
+          label.append(
+            input,
+            document.createTextNode(`${letters[optionIndex]}. ${option}`)
+          );
+          choices.append(label);
+        });
+
+        choices.disabled = false;
+        check.hidden = false;
+        feedback.hidden = true;
+        if (moveFocus) get('question').focus();
+      }
+
+      form.addEventListener('submit', (event) => {
+        event.preventDefault();
+        if (quiz.hidden || !feedback.hidden) return;
+
+        const selected = new FormData(form).get('answer');
+        if (selected === null) return;
+
+        const question = questions[index];
+        const correct = Number(selected) === question.correct;
+        if (correct) score += 1;
+
+        const answer = `${letters[question.correct]}. ${
+          question.options[question.correct]
+        }`;
+        get('verdict').textContent = correct
+          ? 'Correct!'
+          : `Not quite. The correct answer is ${answer}`;
+        get('explanation').textContent = question.feedback;
+        next.textContent =
+          index === questions.length - 1 ? 'See results' : 'Next question';
+
+        choices.disabled = true;
+        check.hidden = true;
+        feedback.hidden = false;
+        get('feedback-message').focus();
+      });
+
+      next.addEventListener('click', () => {
+        if (quiz.hidden || feedback.hidden) return;
+        index += 1;
+
+        if (index < questions.length) {
+          showQuestion();
+          return;
+        }
+
+        get(
+          'score'
+        ).textContent = `You answered ${score} of ${questions.length} questions correctly.`;
+        quiz.hidden = true;
+        results.hidden = false;
+        get('result-title').focus();
+      });
+
+      get('restart').addEventListener('click', () => {
+        index = 0;
+        score = 0;
+        results.hidden = true;
+        quiz.hidden = false;
+        showQuestion();
+      });
+
+      quiz.hidden = false;
+      showQuestion(false);
+    </script>
+  </body>
+</html>
